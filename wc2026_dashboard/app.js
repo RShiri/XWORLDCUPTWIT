@@ -201,10 +201,13 @@
   var tabs = document.querySelectorAll("nav.tabs button");
   tabs.forEach(function (b) {
     b.addEventListener("click", function () {
-      tabs.forEach(function (x) { x.classList.remove("active"); });
+      tabs.forEach(function (x) { x.classList.remove("active"); x.removeAttribute("aria-current"); });
       b.classList.add("active");
+      b.setAttribute("aria-current", "page");
       document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
       document.getElementById("view-" + b.dataset.view).classList.add("active");
+      // Every tab has its own address (index.html#breaks), so it can be linked and shared.
+      try { history.replaceState(null, "", location.pathname + location.search + "#" + b.dataset.view); } catch (e) { /* file:// */ }
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
   });
@@ -212,14 +215,17 @@
   /* ---------------- Overview stats ---------------- */
   function renderOverviewStats() {
     var c = D.counts;
+    var left = c.total - c.played, goals = 0;
+    D.matches.forEach(function (m) { if (m.played) goals += m.hs + m.as; });
     var items = [
       ["v accent", c.played, "Matches played"],
-      ["v", c.total - c.played, "Still to come"],
+      left ? ["v", left, "Still to come"] : ["v", goals, "Goals"],   // nothing to come once it is over
       ["v blue", c.teams, "Teams"],
       ["v", c.groups, "Groups"],
       ["v", c.with_xg, "Matches with xG"],
     ];
     var wrap = document.getElementById("overviewStats");
+    wrap.innerHTML = "";
     items.forEach(function (it) {
       var s = el("div", "stat");
       s.innerHTML = '<div class="' + it[0] + '">' + it[1] + '</div><div class="k">' + it[2] + "</div>";
@@ -230,6 +236,7 @@
   /* ---------------- Group tables ---------------- */
   function renderGroups() {
     var grid = document.getElementById("groupGrid");
+    grid.innerHTML = "";
     Object.keys(D.standings).forEach(function (letter) {
       var rows = D.standings[letter];
       var card = el("div", "group-card");
@@ -4538,7 +4545,56 @@
       "deliberately rewards winning — remove it and the ranking above barely changes at the top.";
   }
 
+  /* ---------------- Start here: four findings, each a way into the site ----------------
+     Everything is computed from the loaded data; a card whose data an edition lacks is
+     left out. Hebrew goes in data-he (brand.js swaps it). */
+  function renderStartHere() {
+    var host = document.getElementById("startCards");
+    if (!host) return;
+    var cards = [];
+    function add(href, kick, kickHe, big, text, textHe) {
+      cards.push('<a class="sh-card" href="' + esc(href) + '"><span class="sh-kick" data-he="' + esc(kickHe) + '">' + esc(kick) +
+        '</span><span class="sh-big" dir="ltr">' + big + '</span><span class="sh-text" data-he="' + esc(textHe) + '">' + esc(text) + "</span></a>");
+    }
+    var K = buildKnockout(), fin = K && K.fin, champ = fin ? stDecided(fin) : null;
+    if (champ) {
+      var pens = fin.hs === fin.as && fin.hpen != null, xg = fin.model_xg_home != null;
+      add(matchUrl(fin.id), "The final", "הגמר",
+        logoImg(fin.home) + "<b>" + fin.hs + "–" + fin.as + "</b>" + logoImg(fin.away),
+        fin.home + " v " + fin.away + (pens ? ", " + fin.hpen + "–" + fin.apen + " on penalties" : "") + ". " +
+          (xg ? "Our model has the chances at " + fin.model_xg_home.toFixed(2) + " to " + fin.model_xg_away.toFixed(2) + " xG. " : "") + "Open the match page.",
+        fin.home + " נגד " + fin.away + (pens ? ", " + fin.hpen + "–" + fin.apen + " בפנדלים" : "") + ". " +
+          (xg ? "לפי המודל שלנו, ההזדמנויות היו " + fin.model_xg_home.toFixed(2) + " מול " + fin.model_xg_away.toFixed(2) + " xG. " : "") + "לעמוד המשחק.");
+    }
+    var dec = D.matches.filter(function (m) { return m.played && m.xg_home != null && m.hs !== m.as; });
+    if (dec.length) {
+      var won = dec.filter(function (m) { return (m.xg_home > m.xg_away) === (m.hs > m.as) && m.xg_home !== m.xg_away; }).length;
+      add("#xg", "Do chances decide games?", "ההזדמנויות מכריעות משחקים?", "<b>" + Math.round(100 * won / dec.length) + "%</b>",
+        "In " + won + " of the " + dec.length + " games with a winner after play, the side with more xG won. The rest are listed one by one.",
+        "ב־" + won + " מתוך " + dec.length + " המשחקים שהוכרעו במגרש ניצחה הקבוצה עם יותר xG. כל השאר מפורטים אחד אחד.");
+    }
+    var bm = BREAKS && BREAKS.meta && BREAKS.meta.base["420"];
+    if (ED === 2026 && bm && bm.ctrl && BREAKS.matches.length) {
+      // break 1, 7-minute window, every match: the Breaks tab's own opening view
+      var r1 = [];
+      BREAKS.matches.forEach(function (m) { m.breaks.forEach(function (b) { if (b.n === 1 && b.w["420"]) r1.push({ m: m, b: b, w: b.w["420"] }); }); });
+      var hi = r1.filter(function (r) { return r.w.sh > bm.mu + bm.sd; }).length;
+      var chase = bkAvg(r1.map(function (r) { return bkDomSide(r, "auto") === "h" ? r.w.m[3] - r.w.m[1] : r.w.m[2] - r.w.m[0]; }));
+      if (r1.length) add("#breaks", "Do cooling breaks swing games?", "הפסקות ההתרעננות הופכות משחקים?", "<b>" + Math.round(100 * hi / r1.length) + "%</b>",
+        hi + " of " + r1.length + " games shifted more than usual after the first break. The chasing side gains " + chase.toFixed(2) + " in momentum, but " + bm.ctrl.sub.toFixed(2) + " of that shows up with no break at all.",
+        "ב־" + hi + " מתוך " + r1.length + " משחקים המומנטום זז יותר מהרגיל אחרי ההפסקה הראשונה. הקבוצה הרודפת מרוויחה " + chase.toFixed(2) + " במומנטום, אבל " + bm.ctrl.sub.toFixed(2) + " מזה מופיע גם בלי שום הפסקה.");
+    }
+    var mv = null; try { mv = mvpCompute(); } catch (e) { /* no player data */ }
+    var top = mv && (mv.rows || mv), one = top && top[0], two = top && top[1];
+    if (one && two) add("#mvp", "Best player, by every stat", "השחקן הטוב ביותר, לפי כל המדדים", logoImg(one.p.team) + "<b>" + esc(one.p.name.split(" ").slice(-1)[0]) + "</b>",
+      one.p.name + " leads our index at 100. " + two.p.name + " is second at " + two.idx.toFixed(1) + ". The formula and its caveats are on the page.",
+      one.p.name + " בראש המדד שלנו עם 100. " + two.p.name + " במקום השני עם " + two.idx.toFixed(1) + ". הנוסחה והמגבלות שלה בעמוד.");
+    host.innerHTML = cards.join("");
+    document.getElementById("startHere").hidden = !cards.length;
+  }
+
   /* ---------------- init ---------------- */
+  renderStartHere();
   renderOverviewStats();
   renderGroups();
   renderThirdPlace();
@@ -4954,6 +5010,8 @@
   function refreshData() {
     // Historical editions are static (backfilled once, never re-scraped) — no point polling.
     if (ED !== 2026 || _polling || document.hidden) return;
+    // Every match is in: nothing new can arrive, so an open page stops downloading data.js.
+    if (D.counts.played >= D.counts.total) return;
     _polling = true;
     fetch("data.js?v=" + Date.now(), { cache: "no-store" })
       .then(function (r) { return r.ok ? r.text() : null; })
@@ -4973,4 +5031,14 @@
   }
   setInterval(refreshData, 90000);                 // every 90s while the tab is visible
   document.addEventListener("visibilitychange", function () { if (!document.hidden) refreshData(); });
+
+  /* ---------------- Tab addresses: open index.html#breaks on the Breaks tab ---------------- */
+  function openFromHash() {
+    var v = location.hash.replace(/^#/, "");
+    if (!/^[a-z]+$/.test(v)) return;
+    var b = document.querySelector('nav.tabs button[data-view="' + v + '"]');
+    if (b && !b.classList.contains("active")) b.click();
+  }
+  window.addEventListener("hashchange", openFromHash);
+  openFromHash();
 })();

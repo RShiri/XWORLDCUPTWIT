@@ -4,25 +4,35 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Match Dashboard — WC2026</title>
+<meta name="description" content="One World Cup match in full: xG race, win probability, shot map, pass explorer, pass network, average positions and every goal's build-up." />
+<meta name="theme-color" content="#050b14" />
+<link rel="icon" href="https://rshiri.github.io/assets/favicon.svg" type="image/svg+xml" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="World Cup 2026 match centre" />
+<meta property="og:title" content="World Cup match centre" />
+<meta property="og:description" content="xG race, win probability, shot map, pass explorer and every goal's build-up, from event data." />
+<meta property="og:image" content="https://rshiri.github.io/XWORLDCUPTWIT/wc2026_dashboard/og.png" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="stylesheet" href="https://rshiri.github.io/assets/brand/brand.css">
 <script src="https://rshiri.github.io/assets/brand/brand.js"></script>
 <script>var _v=Date.now();document.write('<link rel="stylesheet" href="styles.css?v='+_v+'"><link rel="stylesheet" href="match.css?v='+_v+'"><link rel="stylesheet" href="futuristic-theme.css?v='+_v+'"><link rel="stylesheet" href="portfolio-theme.css?v='+_v+'"><scr'+'ipt src="portfolio-content.js?v='+_v+'"></scr'+'ipt>');</script>
 <noscript><link rel="stylesheet" href="styles.css" /><link rel="stylesheet" href="match.css" /><link rel="stylesheet" href="futuristic-theme.css" /><link rel="stylesheet" href="portfolio-theme.css" /></noscript>
 </head>
 <body>
+<a class="skip-main" href="#main">Skip to content</a>
 <header class="site">
   <div class="header-inner">
     <div class="brand">
       <div class="title">FIFA World Cup <span class="ed-year">2026</span> · Match Centre</div>
       <div class="sub">Interactive shot &amp; pass explorer</div>
     </div>
-    <nav class="tabs">
+    <nav class="tabs" aria-label="Sections">
       <a class="back-link" id="backLink" href="index.html">← All matches</a>
     </nav>
   </div>
 </header>
 
-<main>
+<main id="main" tabindex="-1">
   <div id="matchRoot">
     <p class="footer-note" id="loadingMsg">Loading match…</p>
   </div>

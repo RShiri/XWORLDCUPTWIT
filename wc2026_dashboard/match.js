@@ -671,6 +671,7 @@
 
     var shareBtn = '<button class="png-btn share-btn" type="button">🔗 Share</button>';
     return '<div class="match-top">' + pngBtn + pngLightBtn + shareBtn + "</div>" +
+      '<h1 class="vh">' + esc(D.home.name) + " " + D.home.score + "–" + D.away.score + " " + esc(D.away.name) + "</h1>" +
       '<div class="scoreboard"><div class="sb-main">' +
         '<div class="sb-team home"><span class="nm">' + esc(D.home.name) + "</span>" + logoImg(D.home.name) + "</div>" +
         '<div class="sb-score">' + (D.home.score == null ? "-" : D.home.score) + " : " +
@@ -780,7 +781,7 @@
         '<span class="chip-toggle on away" id="shAway">' + esc(D.away.name) + "</span>" +
         '<span class="chip-toggle" id="shGoals">Goals only</span>' +
         '<span class="chip-toggle on" id="shLines">Shot paths</span>' +
-        '<span class="grp">Min xG <input type="text" id="shMinXg" value="0" size="3" style="width:42px"></span>' +
+        '<span class="grp">Min xG <input type="text" id="shMinXg" aria-label="Minimum xG" value="0" size="3" style="width:42px"></span>' +
       "</div>" +
       '<div class="pitch-wrap"><svg class="pitch-svg" viewBox="-2 -2 ' + (PW + 4) + " " + (PH + 8) + '">' +
         pitchMarkup() +
@@ -998,10 +999,10 @@
       '<div class="controls-bar">' +
         '<span class="chip-toggle on home" id="paHome">' + esc(D.home.name) + "</span>" +
         '<span class="chip-toggle on away" id="paAway">' + esc(D.away.name) + "</span>" +
-        '<span class="grp">Player <select id="paPlayer"><option value="">All players</option>' +
+        '<span class="grp">Player <select id="paPlayer" aria-label="Player"><option value="">All players</option>' +
           '<optgroup label="' + esc(D.home.name) + '" data-side="home">' + opts("home") + "</optgroup>" +
           '<optgroup label="' + esc(D.away.name) + '" data-side="away">' + opts("away") + "</optgroup></select></span>" +
-        '<span class="grp">Type <select id="paType">' +
+        '<span class="grp">Type <select id="paType" aria-label="Pass type">' +
           '<option value="all">All passes</option><option value="ok">Completed</option>' +
           '<option value="fail">Incomplete</option><option value="prog">Progressive</option>' +
           '<option value="key">Key passes</option>' +
@@ -1009,20 +1010,20 @@
           '<option value="through">Through balls</option></select></span>' +
         '<span class="chip-toggle" id="paThird">Final third</span>' +
         '<span class="chip-toggle" id="paWindow">Window</span>' +
-        '<span class="grp">Window size <select id="paWindowSize">' +
+        '<span class="grp">Window size <select id="paWindowSize" aria-label="Window size">' +
           '<option value="5">5 min</option><option value="10">10 min</option><option value="15">15 min</option>' +
           "</select></span>" +
         '<span class="chip-toggle" id="paCustom">Custom range</span>' +
         '<span class="grp" id="paCustomRange" style="display:none">' +
-          '<input type="number" id="paFromMin" min="0" max="' + (D.maxMin || 90) + '" value="0" style="width:3.5em">' +
+          '<input type="number" id="paFromMin" aria-label="From minute" min="0" max="' + (D.maxMin || 90) + '" value="0" style="width:3.5em">' +
           "–" +
-          '<input type="number" id="paToMin" min="0" max="' + (D.maxMin || 90) + '" value="' + (D.maxMin || 90) + '" style="width:3.5em">' +
+          '<input type="number" id="paToMin" aria-label="To minute" min="0" max="' + (D.maxMin || 90) + '" value="' + (D.maxMin || 90) + '" style="width:3.5em">' +
           "'" +
         "</span>" +
       "</div>" +
       '<div class="timeline-scrub" id="paScrub">' +
         '<button class="play-btn" id="paPlay">▶</button>' +
-        '<input type="range" id="paRange" min="0" max="' + (D.maxMin || 90) + '" value="' + (D.maxMin || 90) + '">' +
+        '<input type="range" id="paRange" aria-label="Minute" min="0" max="' + (D.maxMin || 90) + '" value="' + (D.maxMin || 90) + '">' +
         '<span class="minlab" id="paMinLab"></span>' +
       "</div>" +
       '<div class="pitch-wrap"><svg class="pitch-svg" viewBox="-2 -2 ' + (PW + 4) + " " + (PH + 8) + '">' +
@@ -1186,17 +1187,17 @@
       '<div class="controls-bar">' +
         '<span class="chip-toggle on home" id="drHome">' + esc(D.home.name) + "</span>" +
         '<span class="chip-toggle on away" id="drAway">' + esc(D.away.name) + "</span>" +
-        '<span class="grp">Player <select id="drPlayer"><option value="">All players</option>' +
+        '<span class="grp">Player <select id="drPlayer" aria-label="Player"><option value="">All players</option>' +
           '<optgroup label="' + esc(D.home.name) + '">' + opts("home") + "</optgroup>" +
           '<optgroup label="' + esc(D.away.name) + '">' + opts("away") + "</optgroup></select></span>" +
-        '<span class="grp">Outcome <select id="drType">' +
+        '<span class="grp">Outcome <select id="drType" aria-label="Outcome">' +
           '<option value="all">All dribbles</option><option value="ok">Successful</option>' +
           '<option value="fail">Unsuccessful</option></select></span>' +
         '<span class="chip-toggle" id="drWindow">5-min window</span>' +
       "</div>" +
       '<div class="timeline-scrub">' +
         '<button class="play-btn" id="drPlay">▶</button>' +
-        '<input type="range" id="drRange" min="0" max="' + (D.maxMin || 90) + '" value="' + (D.maxMin || 90) + '">' +
+        '<input type="range" id="drRange" aria-label="Minute" min="0" max="' + (D.maxMin || 90) + '" value="' + (D.maxMin || 90) + '">' +
         '<span class="minlab" id="drMinLab"></span>' +
       "</div>" +
       '<div class="pitch-wrap"><svg class="pitch-svg" viewBox="-2 -2 ' + (PW + 4) + " " + (PH + 8) + '">' +
@@ -1341,7 +1342,7 @@
       '<div class="controls-bar">' +
         '<span class="chip-toggle on home" id="nwHome">' + esc(D.home.name) + "</span>" +
         '<span class="chip-toggle away" id="nwAway">' + esc(D.away.name) + "</span>" +
-        '<span class="grp">Min. combined passes <input type="range" id="nwMin" min="1" max="10" value="3" style="width:90px"> <b id="nwMinLab">3</b></span>' +
+        '<span class="grp">Min. combined passes <input type="range" id="nwMin" aria-label="Minimum combined passes" min="1" max="10" value="3" style="width:90px"> <b id="nwMinLab">3</b></span>' +
       "</div>" +
       '<div class="pitch-wrap"><svg class="pitch-svg" viewBox="-2 -2 ' + (PW + 4) + " " + (PH + 8) + '">' +
         pitchMarkup() +
@@ -1531,13 +1532,13 @@
       '<div class="controls-bar">' +
         '<span class="chip-toggle on home" id="apHome">' + esc(D.home.name) + "</span>" +
         '<span class="chip-toggle away" id="apAway">' + esc(D.away.name) + "</span>" +
-        '<span class="grp">Window <select id="apWin">' +
+        '<span class="grp">Window <select id="apWin" aria-label="Window">' +
           '<option value="10">10 min</option><option value="15" selected>15 min</option>' +
           '<option value="20">20 min</option><option value="0">Full (0→now)</option></select></span>' +
       "</div>" +
       '<div class="timeline-scrub">' +
         '<button class="play-btn" id="apPlay">▶</button>' +
-        '<input type="range" id="apRange" min="0" max="' + maxMin + '" value="' + maxMin + '">' +
+        '<input type="range" id="apRange" aria-label="Minute" min="0" max="' + maxMin + '" value="' + maxMin + '">' +
         '<span class="minlab" id="apMinLab"></span>' +
       "</div>" +
       '<div class="pitch-wrap"><svg class="pitch-svg" viewBox="-2 -2 ' + (PW + 4) + " " + (PH + 8) + '">' +
@@ -1791,12 +1792,12 @@
     }
     host.innerHTML =
       '<p class="hint">Estimated player position, once per minute on the pitch — interpolated between recorded touches (pass origins/receptions, dribbles/carries, shots, saves) and drawn as a smoothed line. Not continuous GPS tracking, just the closest real-data approximation.</p>' +
-      '<div class="controls-bar"><span class="grp">Player <select id="ptPlayer">' + optionsFor("home") + optionsFor("away") + "</select></span></div>" +
+      '<div class="controls-bar"><span class="grp">Player <select id="ptPlayer" aria-label="Player">' + optionsFor("home") + optionsFor("away") + "</select></span></div>" +
       '<div class="timeline-scrub">' +
         '<button class="play-btn" id="ptPlay">▶</button>' +
-        '<input type="range" id="ptRange" min="0" max="1" step="0.01" value="1">' +
+        '<input type="range" id="ptRange" aria-label="Position on the trail" min="0" max="1" step="0.01" value="1">' +
         '<span class="minlab" id="ptMinLab"></span>' +
-        '<span class="spd">Speed <input type="range" id="ptSpd" min="0.5" max="3" step="0.5" value="1"><b id="ptSpdV">1×</b></span>' +
+        '<span class="spd">Speed <input type="range" id="ptSpd" aria-label="Speed" min="0.5" max="3" step="0.5" value="1"><b id="ptSpdV">1×</b></span>' +
       "</div>" +
       '<div class="pitch-wrap"><svg class="pitch-svg" viewBox="-2 -2 ' + (PW + 4) + " " + (PH + 8) + '">' +
         pitchMarkup() +
@@ -2703,7 +2704,7 @@
       feat.innerHTML = metaLine(g) +
         '<div class="agm-anim-bar">' +
           '<button type="button" class="agm-dl agm-play">▶ Play</button>' +
-          '<span class="spd">Speed <input type="range" class="agm-spd" min="0.5" max="2" step="0.5" value="1"><b class="agm-spdv">1×</b></span>' +
+          '<span class="spd">Speed <input type="range" class="agm-spd" aria-label="Speed" min="0.5" max="2" step="0.5" value="1"><b class="agm-spdv">1×</b></span>' +
           '<button type="button" class="agm-dl agm-vid">⤓ Download video</button>' +
           '<span class="agm-action">Press play</span>' +
         "</div>" +

@@ -3,7 +3,21 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>World Cup 2026 — Dashboard & xG Lab</title>
+<title>World Cup 2026: match centre and xG lab</title>
+<meta name="description" content="Every match of the 2026 World Cup rebuilt from event data: shot maps, pass networks, win probability, an in-house xG model and a cooling-break study. 2018 and 2022 are here too." />
+<meta name="theme-color" content="#050b14" />
+<link rel="canonical" href="https://rshiri.github.io/XWORLDCUPTWIT/wc2026_dashboard/index.html" />
+<link rel="icon" href="https://rshiri.github.io/assets/favicon.svg" type="image/svg+xml" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="World Cup 2026 match centre" />
+<meta property="og:title" content="World Cup 2026: match centre and xG lab" />
+<meta property="og:description" content="104 matches rebuilt from event data, with one in-house xG model across the 2018, 2022 and 2026 tournaments." />
+<meta property="og:url" content="https://rshiri.github.io/XWORLDCUPTWIT/wc2026_dashboard/index.html" />
+<meta property="og:image" content="https://rshiri.github.io/XWORLDCUPTWIT/wc2026_dashboard/og.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Shot map of the 2026 World Cup final, Spain 1, Argentina 0" />
+<meta name="twitter:card" content="summary_large_image" />
 <link rel="stylesheet" href="https://rshiri.github.io/assets/brand/brand.css">
 <script src="https://rshiri.github.io/assets/brand/brand.js"></script>
 <script>document.write('<link rel="stylesheet" href="styles.css?v=' + Date.now() + '">');</script>
@@ -13,15 +27,16 @@
 <noscript><link rel="stylesheet" href="styles.css" /><link rel="stylesheet" href="futuristic-theme.css" /><link rel="stylesheet" href="portfolio-theme.css" /></noscript>
 </head>
 <body>
+<a class="skip-main" href="#main">Skip to content</a>
 <header class="site">
   <div class="header-inner">
     <div class="brand">
-      <div class="title">FIFA World Cup <span class="ed-year">2026</span> · Dashboard</div>
+      <h1 class="title">FIFA World Cup <span class="ed-year">2026</span> · Dashboard</h1>
       <div class="sub">Group tables · fixtures & results · xG efficiency lab</div>
       <nav class="edition-pills" id="editionPills" aria-label="World Cup edition"></nav>
     </div>
-    <nav class="tabs">
-      <button data-view="tables" class="active">Tables</button>
+    <nav class="tabs" aria-label="Sections">
+      <button data-view="tables" class="active" aria-current="page">Tables</button>
       <button data-view="story">Story</button>
       <button data-view="awards">Awards</button>
       <button data-view="mvp">MVP</button>
@@ -39,12 +54,19 @@
   </div>
 </header>
 
-<main>
+<main id="main" tabindex="-1">
   <!-- TABLES -->
   <section id="view-tables" class="view active">
+    <div class="start-here" id="startHere" hidden>
+      <div class="section-head">
+        <h2 data-he="להתחיל כאן">Start here</h2>
+        <p data-he="מה הנתונים אומרים על הטורניר. כל כרטיס פותח את העמוד שמאחוריו.">What the data says about the tournament. Each card opens the page behind it.</p>
+      </div>
+      <div class="start-cards" id="startCards"></div>
+    </div>
     <div class="section-head">
       <h2>Group Standings</h2>
-      <p data-he="טבלאות בתים חיות שנבנות מהמשחקים ששוחקו. הדירוג לפי נקודות, אחר כך הפרש שערים ואז שערי זכות.">Live group tables built from played matches. Ranking by points, then goal difference, then goals for.</p>
+      <p data-he="טבלאות הבתים, שנבנות מקובצי המשחקים. הדירוג לפי נקודות, אחר כך הפרש שערים ואז שערי זכות.">Group tables, built from the match files. Ranking by points, then goal difference, then goals for.</p>
     </div>
     <div class="stats-strip" id="overviewStats"></div>
     <div class="group-grid" id="groupGrid"></div>
@@ -84,8 +106,8 @@
   <section id="view-story" class="view">
     <div class="section-head">
       <h2 id="storyTitle">Story of the Tournament</h2>
-      <p id="storySub">The 2026 World Cup, told by the data. Every section below builds itself from the
-         matches played so far — and the hero completes itself the moment the final is scraped.</p>
+      <p id="storySub" data-he="המונדיאל, מסופר על ידי הנתונים. כל חלק למטה נבנה מקובצי המשחקים שנסרקו.">The World Cup, told by the data. Every section below is built from
+         the scraped match files.</p>
     </div>
     <div id="storyHero"></div>
     <div class="stats-strip" id="storyStats"></div>
@@ -93,7 +115,7 @@
     <div class="card full-card">
       <h3 id="storyRoadTitle">The road to the final</h3>
       <p class="hint">Each finalist's full run, group stage to the end. <b>Click any played match</b> to open
-         its Match Centre. A side still waiting on a semi-final shows the two candidates instead.</p>
+         its Match Centre.</p>
       <div class="story-roads" id="storyRoads"></div>
     </div>
     <div class="grid-2">
@@ -112,7 +134,7 @@
     </div>
     <div class="card full-card">
       <h3>Records &amp; numbers</h3>
-      <p class="hint" data-he="שיאי הטורניר ישר מהנתונים שנסרקו — מתעדכנים אחרי כל משחק.">Tournament records straight from the scraped data — they update after every match.</p>
+      <p class="hint" data-he="שיאי הטורניר, ישר מהנתונים שנסרקו.">Tournament records, straight from the scraped data.</p>
       <div class="stats-strip" id="storyRecords"></div>
     </div>
   </section>
@@ -123,7 +145,7 @@
       <h2>Awards</h2>
       <p>The individual honours race, straight from the data: match ratings, goals, chances created and
          keeper shot-stopping (<b>goals prevented</b> = xG faced − goals conceded while on the pitch).
-         Standings update after every match and lock in when the final is played.</p>
+         These are the final standings.</p>
     </div>
     <div class="awards-grid" id="awardCards"></div>
     <div class="card full-card">
@@ -199,9 +221,9 @@
   <section id="view-eras" class="view">
     <div class="section-head">
       <h2>Eras</h2>
-      <p data-he="כל מונדיאל שפורסם, זה לצד זה — מודל xG מכויל אחד לכל המהדורות, כך שההשוואה הוגנת (בלי ערבוב של xG מספקים שונים). מתמלא ככל שמהדורות היסטוריות נוספות; כרגע ייתכן שרק 2026 זמינה.">Every published World Cup, side by side — one calibrated xG model across every edition, so the
-         comparison is apples to apples (no mixing vendor xG). Lights up as historical editions are
-         backfilled; today only 2026 may be available.</p>
+      <p data-he="כל מונדיאל שפורסם, זה לצד זה — מודל xG מכויל אחד לכל המהדורות, כך שההשוואה הוגנת (בלי ערבוב של xG מספקים שונים). הטורנירים של 2018 ו־2022 כוללים 64 משחקים כל אחד, ושל 2026 כולל 104.">Every published World Cup, side by side — one calibrated xG model across every edition, so the
+         comparison is apples to apples (no mixing vendor xG). 2018 and 2022 have 64 matches each,
+         2026 has 104.</p>
     </div>
     <div id="erasBody"></div>
   </section>
@@ -218,8 +240,8 @@
         <button id="mModeList" class="seg-btn active">Fixtures &amp; results</button>
         <button id="mModeTeam" class="seg-btn">Team totals</button>
       </div>
-      <input id="mSearch" type="text" placeholder="Search a team…" />
-      <select id="mStatus">
+      <input id="mSearch" aria-label="Search a team" type="text" placeholder="Search a team…" />
+      <select id="mStatus" aria-label="Which matches to list">
         <option value="all">All matches</option>
         <option value="played">Played only</option>
         <option value="upcoming">Upcoming only</option>
@@ -228,9 +250,8 @@
     </div>
     <div id="mListView">
       <p class="hint" style="margin:0 0 12px">
-        xG comes from our own logistic-regression model (the same one behind the shot maps and infographics). The
-        <span class="xg-cmp">avg</span> tag means it's the <b>average of our model and FotMob's xG</b> for that game;
-        without the tag, FotMob didn't publish xG so the value is our model alone.
+        <b>Model</b> is our own xG model, the same one behind the shot maps and infographics.
+        <b>FotMob</b> is shown next to it for the games where we have FotMob's xG.
       </p>
       <div id="matchList"></div>
     </div>
@@ -248,7 +269,7 @@
       <h2>Player Statistics</h2>
       <p>Aggregated across every played match from the WhoScored player feeds and the event stream —
          goals, assists, ratings, shots, key passes, cards and more. Pick a leaderboard or sort any column.
-         xG and xA come from <b>our own shot model</b>, trained on 11,830 real shots — the xG Analysis tab
+         xG and xA come from <b>our own shot model</b>, trained on about 78,000 real shots — the xG Analysis tab
          explains how it's built.</p>
     </div>
     <div class="stats-strip" id="playerLeaders"></div>
@@ -261,8 +282,8 @@
         <button class="seg-btn" data-preset="xg">xG</button>
         <button class="seg-btn" data-preset="keyPasses">Creativity</button>
       </div>
-      <input id="playerSearch" type="text" placeholder="Search a player…" />
-      <select id="playerTeam"><option value="">All teams</option></select>
+      <input id="playerSearch" aria-label="Search a player" type="text" placeholder="Search a player…" />
+      <select id="playerTeam" aria-label="Filter by team"><option value="">All teams</option></select>
       <select id="playerPos" title="Filter by position">
         <option value="">All positions</option>
         <option value="GK">Goalkeepers</option>
@@ -301,7 +322,7 @@
        (hover a column header for its meaning). Only games with player-level data are counted.</p>
 
     <h2 style="margin:30px 0 4px;font-size:20px">Leaderboards</h2>
-    <p class="hint" style="margin:0 0 16px">Top eight players in each category so far.</p>
+    <p class="hint" style="margin:0 0 16px">Top eight players in each category.</p>
     <div class="lboards" id="playerBoards"></div>
   </section>
 
@@ -335,8 +356,8 @@
          shot doesn't need to actually go in for the pass to earn credit — a great through-ball that gets
          wasted still counts, the same way a great chance still counts as good xG even if it's missed.</p>
       <p class="explainer-note">Where official xG is also published (e.g. FotMob), the Matches list shows
-         both side by side — <b>Model</b> and <b>FotMob</b> — rather than blending them, so you can compare
-         directly.</p>
+         both side by side, <b>Model</b> and <b>FotMob</b>, so you can compare directly. The team charts on
+         this tab use the average of the two where both exist, and our model alone where they do not.</p>
     </div>
 
     <div class="stats-strip" id="xgStats"></div>
@@ -793,7 +814,7 @@
       <p class="hint" data-he="מאזן המומנטום המתגלגל (מעל 0 = הבית שולטת). הרצועות המוצללות הן הפסקות ההתרעננות, הקו המקווקו הוא המחצית, ⚽ מסמן שערים. בחרו משחק — או לחצו על פס ברצועה למטה.">The rolling momentum balance (above 0 = home on top). Shaded bands are the
          cooling breaks, the dashed line is half-time, ⚽ marks goals. Pick a match — or click a bar
          in the strip below.</p>
-      <div class="controls"><select id="bkMatch"></select></div>
+      <div class="controls"><select id="bkMatch" aria-label="Match to show"></select></div>
       <div id="bkRiver"></div>
       <div class="chart-tip" id="bkRiverTip"></div>
     </div>
@@ -829,6 +850,7 @@
   <div class="footer-note" id="footerNote"></div>
 </main>
 
+<noscript><p style="padding:24px">This dashboard draws its tables and charts with JavaScript. The data is also here as plain files: <a href="database/results.csv">results</a>, <a href="database/players.csv">players</a>, <a href="database/standings.csv">standings</a>.</p></noscript>
 <div class="tooltip" id="tooltip"></div>
 
 <script>

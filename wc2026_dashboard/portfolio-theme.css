@@ -254,3 +254,11 @@ html[data-site-style="a"] .group-card h3 b { transform: skewX(-12deg); font-styl
   html[data-site-style] .timeline-scrub, html[data-site-style] .agm-anim-bar { flex-wrap: wrap; }
   html[data-site-style] .timeline-scrub .spd input { width: 70px; }
 }
+
+/* ---------- Start here cards ---------- */
+html[data-site-style] .sh-card { color: var(--rs-ink); }
+html[data-site-style] .sh-card:hover { background: var(--rs-accent-soft); }
+html[data-site-style] .sh-text { color: var(--rs-body, var(--rs-ink)); opacity: 1; }
+html[data-site-style] .sh-big { font-family: var(--rs-display); }
+html[data-site-style="a"] .sh-big { font-style: italic; font-size: 38px; }
+html[data-site-style="a"] .sh-card { border: 0; border-top: 3px solid var(--rs-accent); }
