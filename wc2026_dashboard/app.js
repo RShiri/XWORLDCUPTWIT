@@ -204,6 +204,9 @@
       tabs.forEach(function (x) { x.classList.remove("active"); x.removeAttribute("aria-current"); });
       b.classList.add("active");
       b.setAttribute("aria-current", "page");
+      // On a phone the strip scrolls sideways: bring the open tab into it, also when a link opened the page on it.
+      var strip = b.parentNode;
+      strip.scrollLeft = b.offsetLeft - strip.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2;
       document.querySelectorAll(".view").forEach(function (v) { v.classList.remove("active"); });
       document.getElementById("view-" + b.dataset.view).classList.add("active");
       // Every tab has its own address (index.html#breaks), so it can be linked and shared.
