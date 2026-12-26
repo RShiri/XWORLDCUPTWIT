@@ -425,7 +425,7 @@ def load_played_matches(root):
 def _rec_for_export(mid, d, st):
     from build_match_details import norm
     hid, aid = d["home"]["teamId"], d["away"]["teamId"]
-    rec = dict(id=mid, st=st, date=(d.get("wc_metadata") or {}).get("date"),
+    rec = dict(id=mid, st=st, date=(d.get("wc_metadata") or {}).get("date") or mid[:10].replace("_", "-"),
                h=norm(d["home"]["name"]), a=norm(d["away"]["name"]),
                hs=d["home"]["score"], as_=d["away"]["score"],
                home_id=hid, away_id=aid, halves={}, times={}, breaks={})

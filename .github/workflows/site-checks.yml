@@ -1,0 +1,27 @@
+# Do the published files agree with each other and with the results? (group tables against
+# matches, CSV and SQLite against data.js, pages and pictures that exist, model claims in the
+# text). Standard library only. The bracket and the 2026 byte-identity check live in
+# bracket-parity.yml.
+name: site-checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  site-data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check the published data and pages
+        run: python tests/test_site_data.py
+      - name: JavaScript parses
+        run: |
+          for f in wc2026_dashboard/app.js wc2026_dashboard/match.js wc2026_dashboard/portfolio-content.js; do node --check "$f"; done

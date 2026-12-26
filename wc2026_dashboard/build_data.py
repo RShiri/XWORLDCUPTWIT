@@ -9,6 +9,7 @@ data.js (window.WC_DATA = {...}) so the site works by just opening index.html.
 import json
 import glob
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -245,6 +246,22 @@ def _dedupe(matches):
     return out
 
 
+# Knockout fixtures keep their slot-coded file ids ("2A_vs_2B", "Winner_EF_1_vs_…"),
+# so a blank stage on an ordinary team-named id can only be a group game.
+_SLOT_ID_RE = re.compile(r"^\d{4}_\d{2}_\d{2}_(?:[123][A-L]|Winner_|Loser_)")
+
+
+def is_group_fixture(m):
+    """True for a group-stage match. The stage string decides when the source sent one.
+    One 2026 game (Iran 2–2 New Zealand) was scraped without it, and was missing from the
+    Group G table until this fell back to the match id. 2026 only: historical raws always
+    carry a stage and their knockout ids are not slot-coded."""
+    stage = (m.get("stage") or "").lower()
+    if stage:
+        return "grp" in stage or "group" in stage
+    return EDITION == 2026 and not _SLOT_ID_RE.match(m["id"])
+
+
 def compute_standings(matches, team_group, fair_play=None):
     groups = {}  # letter -> { team -> stats }
     for m in matches:
@@ -258,8 +275,7 @@ def compute_standings(matches, team_group, fair_play=None):
         # the stage check that rematch was double-counted into the group table.
         if gh is None or gh != ga:
             continue
-        stage_l = (m.get("stage") or "").lower()
-        if "grp" not in stage_l and "group" not in stage_l:
+        if not is_group_fixture(m):
             continue
         grp = groups.setdefault(gh, {})
         for t in (h, a):
