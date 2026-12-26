@@ -1,150 +1,88 @@
-# 🏆 FIFA World Cup 2026 Match Analytics & Infographics
+# World Cup 2026: match centre and xG lab
 
-Welcome to the **FIFA World Cup 2026 Match Analytics & Infographics** repository! This project hosts the complete, production-ready pipeline for scraping, processing, rendering, and publishing high-resolution post-match infographics for the World Cup 2026 tournament.
+Every match of the 2026 World Cup, rebuilt from event data into an interactive site and a set of match infographics. The 2018 and 2022 tournaments are there too, measured with the same xG model.
 
-Originally part of the `BCNFINAL` project, this codebase and its national team assets have been fully migrated here to decouple World Cup match operations from Barcelona-specific analytics.
+**[Open the site](https://rshiri.github.io/XWORLDCUPTWIT/)** · [The final, Spain 1 Argentina 0](https://rshiri.github.io/XWORLDCUPTWIT/wc2026_dashboard/match.html?id=2026_07_19_Winner_SF_1_vs_Winner_SF_2) · [Do cooling breaks swing games?](https://rshiri.github.io/XWORLDCUPTWIT/wc2026_dashboard/index.html#breaks) · [More projects](https://rshiri.github.io/)
 
----
+![Shot map of the final](wc2026_dashboard/og.png)
 
-## 📂 Repository Structure
+## What is in it
 
-```
-XWORLDCUPTWIT/
-├── wc2026/                    # Core pipeline package (live per-match flow ONLY)
-│   ├── matches/               # Scraped match event JSON caches
-│   ├── output/                # Rendered infographic PNGs (git-ignored)
-│   ├── run_match.py           # CLI orchestrator entrypoint (scrape→render→push→post)
-│   ├── scraper.py             # FotMob data acquisition module
-│   ├── renderer.py            # Matplotlib / mplsoccer PNG generator (+ refreshes dashboard)
-│   ├── git_ops.py             # Temp-clone git publishing module
-│   ├── team_colors.py         # National team colour palettes
-│   ├── register_tasks.ps1     # Windows Task Scheduler: arm one task per match
-│   ├── unregister_tasks.ps1   # Windows Task Scheduler: remove WC2026 tasks
-│   ├── whoscored_ids.json     # WhoScored tournament match ID mapping
-│   ├── REMAINING_SCHEDULE.json# Compiled match kick-offs and scrape times
-│   └── README.md              # Package-specific setup guide
-├── tools/                     # Maintenance / one-time / legacy scripts (NOT the live flow)
-│   ├── schedule.py            # Fetch fixtures from FotMob → REMAINING_SCHEDULE.json
-│   ├── catchup.py             # Backfill matches whose scheduled run was missed
-│   ├── scrape_wc.py           # Manual WhoScored scraper (CAPTCHA by hand)
-│   ├── render_all.py          # Re-render every cached match JSON
-│   ├── push_all_pngs.py       # Bulk-push re-rendered PNGs in one commit
-│   ├── patch_ws_players.py    # Backfill player ratings on FotMob-only JSONs
-│   ├── download_badges.py     # One-time flag downloader (flagcdn.com)
-│   ├── generate_placeholders.py # One-time shield-crest badge generator
-│   ├── pipeline.py            # LEGACY file-watcher pipeline (superseded by run_match)
-│   ├── twitter_bot.py         # LEGACY X/Twitter posting (live flow uses WhatsApp)
-│   └── README.md              # Per-script guide
-├── wc2026_dashboard/          # Interactive static website (auto-deployed per match)
-├── team_logos/wc2026/         # High-resolution nation crests
-├── WorldCup2026/              # Archive of published match infographics
-├── .gitignore                 # Secrets, cache, and temp file patterns
-├── .env.template              # Environment variables template (copy → .env)
-├── CLAUDE.md                  # Guide for AI sessions (start here)
-└── MIGRATION_AND_DEVELOPER_DOCS.md # Full technical and architecture documentation
+| | |
+|---|---|
+| Matches | 104 (2026), 64 (2022), 64 (2018) |
+| Match page | xG race, win probability, shot map, pass explorer, pass network, average positions, and the build-up of every goal |
+| xG model | logistic regression blended with gradient boosting, calibrated, trained on 77,627 shots from La Liga, the Premier League and this World Cup |
+| xG quality, out of fold | ROC AUC 0.805, log loss 0.255, expected goals ÷ goals 1.00 |
+| Downloads | CSV tables and one SQLite database |
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph PC["Scrape PC, one scheduled task per match"]
+    A["WhoScored<br/>event stream"] --> M["one JSON per match"]
+    B["FotMob, SofaScore<br/>match stats"] --> M
+    M --> R["PNG infographic"]
+  end
+  M --> C["builders (Python)"]
+  X["xG and xA models<br/>xg_core_v3"] --> C
+  C --> D["data.js, CSV, SQLite<br/>one file per match"]
+  D --> S["static site<br/>GitHub Pages"]
+  R --> S
+  subgraph CI["GitHub Actions"]
+    G["rebuild data from<br/>committed code"]
+    T["bracket, identity<br/>and data checks"]
+  end
+  D -.-> G
+  D -.-> T
 ```
 
-> **`wc2026/` = the live pipeline; `tools/` = everything you run by hand.** The Windows
-> scheduled tasks invoke only `py -m wc2026.run_match`, so nothing in `tools/` is on the
-> automated path. Run `tools/` scripts from the repo root: `py tools/<script>.py`.
+There is no server. The builders write plain files and the browser draws every chart.
 
----
+## What runs by itself
 
-## 🚀 Setup & Installation
+- **During the tournament**: a scheduled task fired three hours after each kick-off. It scraped the match, drew the infographic, rebuilt the data in a fresh clone and pushed one commit.
+- **Knockout ties**: a fixture starts as slot codes such as `1A v 3CEFHI`. A resolver works out the two real teams from the group tables, FIFA's allocation of the third-placed teams and earlier results, then finds the match to scrape.
+- **On GitHub**: a workflow rebuilds the dashboard data whenever a match file, a builder or a model changes, so an outdated machine cannot leave old numbers on the site.
 
-### 1. Requirements
-* Python 3.10+
-* Google Chrome (installed on host machine for WhoScored scraping)
-* Windows OS (for Task Scheduler integration)
+## How it is tested
 
-Install Python dependencies:
+| Check | What it catches |
+|---|---|
+| `tests/test_bracket_parity.py` | the Python resolver and the site's bracket disagree, or a team appears twice in one round |
+| `tools/check_2026_identity.py` | a code change alters any published 2026 file |
+| `tests/test_site_data.py` | tables that do not add up to the results, CSV or SQLite that differ from the site, missing pages, model claims that do not match the model |
+
+All three run on every pull request. The last one came from a real fault: Iran 2–2 New Zealand was scraped without its stage, so both teams were a game short in Group G, and the Power Rank tab stayed empty because it waits for complete groups.
+
+## Run it
+
 ```bash
-pip install -r wc2026/requirements.txt
+git clone https://github.com/RShiri/XWORLDCUPTWIT.git && cd XWORLDCUPTWIT
+python -m http.server 8777        # then open http://localhost:8777/wc2026_dashboard/index.html
+python tests/test_bracket_parity.py
+python tests/test_site_data.py
+pip install lightgbm numpy && python tools/check_2026_identity.py
 ```
 
-### 2. Environment Configuration
-Copy `.env.template` to `.env` at the root of the repository:
-```bash
-cp .env.template .env
-```
-Open `.env` and configure your credentials:
-* `GIT_TOKEN`: GitHub Personal Access Token with write access to this repository.
-* `WHATSAPP_PROVIDER` & credentials (e.g., Twilio or CallMeBot) to receive push alerts.
-* `WC2026_VISIBLE=1`: Runs the browser in visible mode to bypass Cloudflare bot checks when scraping WhoScored.
+The infographics need `pip install -r wc2026/requirements.txt`. Scraping works only from a home computer with Chrome.
 
----
+## Where things are
 
-## ⚙️ How to Run
+| Folder | Holds |
+|---|---|
+| `wc2026/` | the match pipeline: scraper, renderer, publishing, knockout resolver |
+| `wc2026_dashboard/` | the site, its builders and its generated data ([details](wc2026_dashboard/README.md)) |
+| `xg_core_v3/` | the xG and xA models in use, scored with the standard library alone or with LightGBM |
+| `tools/` | maintenance scripts and studies, such as the [cooling-break analysis](COOLING_BREAK_ANALYSIS.md) |
+| `WorldCup2026/` | the published infographics |
 
-### Run a Match Report Manually
-Use `run_match.py` to trigger the scraping, rendering, uploading, and notification pipeline:
-```bash
-# Option A: Scrape a live/completed match using a FotMob ID
-py -m wc2026.run_match --fotmob-id 4667812
+## Limits
 
-# Option B: Run the pipeline using a pre-scraped local JSON file
-py -m wc2026.run_match --from-file wc2026/matches/2026_06_17_Argentina_vs_Algeria.json
+- xG does not see where the defenders and the goalkeeper stood, so the number for one match is noisy.
+- Cooling breaks are detected from gaps in the event stream, not from an official list.
+- 49 of the 104 matches also have FotMob's xG. The team charts average the two there and use only this model elsewhere.
+- Formations, managers and referees are not in the data yet: the scraper learned to keep them only after the tournament.
 
-# Option C: Run without pushing to Git or sending alerts (local test)
-py -m wc2026.run_match --fotmob-id 4667812 --no-push --no-post
-```
-
-### Automate Scrapes via Windows Task Scheduler
-The system automatically parses the tournament schedule to register a Single-Trigger Scheduled Task for each remaining match. The task runs at **kick-off + 3 hours** — enough margin to clear stoppage time/VAR so the scrape captures the finalized score (was +2h, which occasionally snapshotted a match still in injury time). After editing `REMAINING_SCHEDULE.json`, re-run `register_tasks.ps1` to apply new trigger times (it overwrites existing tasks with `-Force`).
-
-Run from PowerShell (elevated/admin prompt recommended):
-```powershell
-# Register tasks for all remaining matches
-powershell -ExecutionPolicy Bypass -File wc2026\register_tasks.ps1
-
-# Register tasks only for the next 5 days
-powershell -ExecutionPolicy Bypass -File wc2026\register_tasks.ps1 -DaysAhead 5
-
-# Check what would be registered (Dry Run)
-powershell -ExecutionPolicy Bypass -File wc2026\register_tasks.ps1 -WhatIf
-
-# Unregister/Clean up all WC2026 scheduled tasks
-powershell -ExecutionPolicy Bypass -File wc2026\unregister_tasks.ps1
-```
-
----
-
-## 🎨 Layout Highlights
-
-The generated infographics are rendered as **5920px × 3419px (30" × 17")** white-canvas layouts containing:
-1. **Dynamic Headers**: Aspect-ratio-preserved team badges aligned beside larger, mobile-friendly team names.
-2. **Lineup Panels** (outer columns): large, readable starting XI with shirt number, name and color-coded rating, plus a goal ball (`●`) per goal scored and an `A` per assist beside the rating, and a `↓min` exit marker on substituted players. A **SUBS** block lists the used substitutes with their rating and who they came on for (`for <player> <min'>`).
-3. **Pass Networks**: Touch-volume scaled nodes and passing lane thresholds, pulled in tight against the central stats table. Home team on the left, away on the right.
-4. **Zebra-Striped Stats Table**: High-contrast comparative metrics including passes shown as `accurate/total (accuracy%)`.
-5. **Shot Maps**: Attempts sized by individual xG values, with title and stats line rendered inside the axes.
-6. **Final Third Passes**: Directional pass vectors into the final third. Home on the left, away on the right, with per-channel (LW/CTR/RW) breakdowns and completion counts below the map.
-
-For a full breakdown of the architecture, data structures, and the migration history, see the [MIGRATION_AND_DEVELOPER_DOCS.md](MIGRATION_AND_DEVELOPER_DOCS.md).
-
----
-
-## 🌐 Interactive Web Dashboard
-
-Alongside the static PNGs, `wc2026_dashboard/` is a self-contained static website
-(group tables, matches, players, an xG efficiency lab, and a per-match **Match Centre**
-with shot map, pass explorer, dribbles, pass network and line-ups). It is published with
-**GitHub Pages** and is live at **https://rshiri.github.io/XWORLDCUPTWIT/**.
-
-**It auto-deploys per match.** Running a match through `run_match` (without `--no-push`)
-publishes, in one commit, the infographic PNG **and** the regenerated dashboard data
-(`data.js`, `players.js`, `matches_detail/<id>.js`, the SQLite/CSV export) plus the raw
-match JSON — so the live website updates automatically the same way the PNG does. Only
-generated outputs are auto-pushed; edits to the dashboard *source* (`app.js`, `match.js`,
-CSS, HTML) need a manual `git push`. See [wc2026_dashboard/README.md](wc2026_dashboard/README.md)
-for the full feature list and build commands.
-
-> ⚠️ **The auto-push needs a VALID `GIT_TOKEN`.** `git_ops` deliberately disables the
-> system credential manager, so the bot can authenticate **only** via `GIT_TOKEN` from
-> `.env`. If that token is missing or expired, the push fails **silently** —
-> `run_match` logs `Git push failed (continuing)` and moves on, leaving the rendered PNG
-> and refreshed dashboard files sitting **uncommitted in your working tree** while the
-> live site stays stale. Tell-tale sign: recent "deploy" commits are authored by you, not
-> by `WC2026 Analytics Bot`. Sanity-check the token with:
-> `curl -s -H "Authorization: token <TOKEN>" https://api.github.com/user` — it must return
-> your login, **not** `Bad credentials`. To recover a stuck match, see the recovery steps
-> in [CLAUDE.md](CLAUDE.md).
+Data: WhoScored, FotMob and SofaScore. A personal, non-commercial project, not connected to FIFA.

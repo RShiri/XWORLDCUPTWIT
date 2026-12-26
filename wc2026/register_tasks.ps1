@@ -44,15 +44,15 @@ $ErrorActionPreference = "Stop"
 $ScriptDir    = Split-Path -Parent $MyInvocation.MyCommand.Path      # ...\wc2026
 $RepoRoot     = Split-Path -Parent $ScriptDir                        # ...\BCNFINAL
 $ScheduleJson = Join-Path $ScriptDir "REMAINING_SCHEDULE.json"
-$PythonExe    = "C:\Users\puzik\AppData\Local\Python\pythoncore-3.14-64\python.exe"
+$PythonExe    = if ($env:WC2026_PYTHON) { $env:WC2026_PYTHON } else { (Get-Command python -ErrorAction SilentlyContinue).Source }   # set WC2026_PYTHON to pin one interpreter
 $TaskFolder   = "\WC2026"
 
 if (-not (Test-Path $ScheduleJson)) {
     Write-Error "Schedule file not found: $ScheduleJson. Run the schedule generator first."
     exit 1
 }
-if (-not (Test-Path $PythonExe)) {
-    Write-Warning "Python not found at $PythonExe - falling back to 'py'. Verify it resolves under Task Scheduler."
+if (-not $PythonExe -or -not (Test-Path $PythonExe)) {
+    Write-Warning "No Python at '$PythonExe' - falling back to 'py'. Verify it resolves under Task Scheduler."
     $PythonExe = (Get-Command py).Source
 }
 

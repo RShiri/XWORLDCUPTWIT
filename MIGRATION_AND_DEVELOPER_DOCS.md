@@ -22,7 +22,7 @@ Initially developed as a subproject inside the `BCNFINAL` repository, the World 
 ### Migration Steps Executed:
 1. All modules under `wc2026/` and crest badges under `team_logos/wc2026/` were moved to the root of the `XWORLDCUPTWIT` repository.
 2. Path references inside script comments and documentation were updated to reflect the new repository name.
-3. All BCNFINAL scheduled tasks were unregistered, and 85 new scheduled tasks were registered from the new directory `c:\Users\puzik\XWORLDCUPTWIT` to update their `WorkingDirectory` path.
+3. All BCNFINAL scheduled tasks were unregistered, and 85 new scheduled tasks were registered from the new repository folder to update their `WorkingDirectory` path.
 4. Traces of `wc2026/`, `team_logos/wc2026/`, and `demo/` folders were deleted from `BCNFINAL`'s local and remote `main` branches.
 
 ---
