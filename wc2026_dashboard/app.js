@@ -3301,6 +3301,8 @@
 
   function initBreaks() {
     if (!document.getElementById("view-breaks")) return;
+    // design D: rules for the two teams' colours of every match (daylight.js)
+    if (window.WC_DAY) window.WC_DAY.colours(BREAKS.matches.reduce(function (l, m) { return l.concat(m.hc, m.ac); }, []));
     if (!BREAKS.matches.length) {
       var r0 = document.getElementById("bkRiver");
       if (r0) r0.innerHTML = '<p class="hint">No break data yet — rebuild breaks.js (build_breaks.py).</p>';

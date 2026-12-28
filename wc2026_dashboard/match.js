@@ -142,6 +142,7 @@
     document.title = D.home.name + " " + D.home.score + "-" + D.away.score + " " + D.away.name + " · WC" + ED;
     document.documentElement.style.setProperty("--c-home", D.home.color);
     document.documentElement.style.setProperty("--c-away", D.away.color);
+    if (window.WC_DAY) window.WC_DAY.match(D.home.color, D.away.color);   // design D: daylight.js
 
     var rec = matchRecord();                       // head-to-head team stats from data.js
     var hasStats = !!(rec && rec.stats);
